@@ -71,8 +71,8 @@ const HOLD2_END = WAVE_END + 480;
 const SETTLE_END = HOLD2_END + 780;
 
 const HERO_CLASS =
-  "whitespace-pre font-mono select-none text-[8px] leading-[1.05] sm:text-[11px] md:text-sm lg:text-base";
-const HERO_TOP_PX = 96;
+  "whitespace-pre font-mono select-none text-[7px] leading-[1.05] sm:text-[11px] md:text-sm lg:text-base";
+const HERO_TOP_PX = 80;
 
 type Phase = "decode" | "hold1" | "wave" | "hold2" | "settle" | "done";
 
@@ -268,17 +268,17 @@ function LaunchOverlay({ onDone }: { onDone: () => void }) {
 
       {/* status line (hidden during settle) */}
       <div
-        className="fixed left-1/2 z-50 pointer-events-none text-[10px] sm:text-xs font-mono"
+        className="fixed left-1/2 z-50 pointer-events-none whitespace-nowrap text-[9px] sm:text-xs font-mono"
         style={{
-          bottom: "12%",
+          bottom: "10%",
           transform: "translateX(-50%)",
           color: phase === "decode" || phase === "hold1" ? "#6b6b6b" : "#7ee787",
           opacity: settling ? 0 : Math.min(1, elapsed / 300),
           transition: settling ? "opacity 400ms ease-out" : undefined,
-          letterSpacing: "0.12em",
+          letterSpacing: "0.1em",
         }}
       >
-        <span className="mr-4">{statusLine}</span>
+        <span className="mr-3 sm:mr-4">{statusLine}</span>
         <span>{pct.toString().padStart(3, "0")}%</span>
       </div>
     </>
@@ -330,13 +330,25 @@ function bar(pct: number, width = 18) {
   return "█".repeat(filled) + "░".repeat(width - filled);
 }
 
+function useIsMobile() {
+  const [isMobile, setIsMobile] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 639px)");
+    const update = () => setIsMobile(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+  return isMobile;
+}
+
 function Prompt({ cmd }: { cmd: string }) {
   return (
-    <div className="flex flex-wrap gap-x-2 text-sm">
+    <div className="flex flex-wrap gap-x-2 text-xs sm:text-sm">
       <span className="text-[#7ee787]">artykbay@web</span>
       <span className="text-[#6a737d]">~</span>
       <span className="text-[#7ee787]">$</span>
-      <span className="text-[#e6edf3]">{cmd}</span>
+      <span className="text-[#e6edf3] break-all">{cmd}</span>
     </div>
   );
 }
@@ -401,11 +413,34 @@ function ScrambleText({ text }: { text: string }) {
   );
 }
 
+function StackList() {
+  const isMobile = useIsMobile();
+  const width = isMobile ? 10 : 18;
+  return (
+    <ul className="space-y-1">
+      {STACK.map(([name, pct]) => (
+        <li
+          key={name}
+          className="grid grid-cols-[6rem_1fr_2.75rem] items-center gap-x-2 sm:grid-cols-[8rem_1fr_3rem] sm:gap-x-3"
+        >
+          <span className="text-[#c9d1d9]">{name}</span>
+          <span className="text-[#7ee787] text-[11px] sm:text-sm">
+            {bar(pct, width)}
+          </span>
+          <span className="text-right text-[#8b949e]">
+            {Math.round(pct * 100)}%
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function Portfolio({ revealed }: { revealed: boolean }) {
   return (
-    <main className="min-h-screen w-full bg-[#0a0a0a] text-[#c9d1d9] font-mono">
+    <main className="min-h-screen w-full overflow-x-hidden bg-[#0a0a0a] text-[#c9d1d9] font-mono">
       <div
-        className="w-full flex justify-center"
+        className="w-full flex justify-center overflow-hidden px-2"
         style={{ paddingTop: `${HERO_TOP_PX}px` }}
       >
         <pre className={HERO_CLASS} style={{ color: "#7ee787" }}>
@@ -414,17 +449,17 @@ function Portfolio({ revealed }: { revealed: boolean }) {
       </div>
 
       <div
-        className="mx-auto w-full max-w-3xl px-6 pb-24 pt-12 transition-opacity"
+        className="mx-auto w-full max-w-3xl px-5 pb-24 pt-10 sm:px-6 sm:pt-12 transition-opacity"
         style={{
           opacity: revealed ? 1 : 0,
           transitionDuration: "700ms",
           transitionDelay: revealed ? "150ms" : "0ms",
         }}
       >
-        <div className="mb-12 flex items-center gap-3 text-[11px] text-[#6a737d]">
+        <div className="mb-10 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-[#6a737d] sm:mb-12 sm:text-[11px]">
           <span className="text-[#7ee787]">[ ready ]</span>
           <span>software engineer :: portfolio v.1</span>
-          <span className="h-px flex-1 bg-[#1f2a20]" />
+          <span className="hidden h-px flex-1 bg-[#1f2a20] sm:block" />
           <span>{new Date().getFullYear()}</span>
         </div>
 
@@ -435,7 +470,7 @@ function Portfolio({ revealed }: { revealed: boolean }) {
             low-level rust. based in kz, operating on the internet.
           </p>
           <p className="mt-2 text-[#8b949e]">
-            finalist @ ISEF &apos;26 &nbsp;·&nbsp; participant @ IOAI Qualification &apos;26
+            finalist @ ISEF &apos;26 · participant @ IOAI Qualification &apos;26
           </p>
           <p className="mt-2 text-[#8b949e]">
             currently deep in: llm security &amp; alignment.
@@ -443,96 +478,81 @@ function Portfolio({ revealed }: { revealed: boolean }) {
         </Block>
 
         <Block cmd="ls -la projects/">
-          <ul className="space-y-1.5">
+          <ul className="space-y-3 sm:space-y-1.5">
             {PROJECTS.map((p) => (
-              <li
-                key={p.id}
-                className="grid grid-cols-[auto_auto_1fr_auto] gap-x-4"
-              >
-                <span className="text-[#6a737d]">drwx------</span>
-                <span className="text-[#6a737d]">[{p.id}]</span>
-                <div>
+              <li key={p.id} className="sm:grid sm:grid-cols-[auto_auto_1fr_auto] sm:gap-x-4">
+                <div className="flex items-center gap-2 sm:contents">
+                  <span className="hidden text-[#6a737d] sm:inline">drwx------</span>
+                  <span className="text-[#6a737d]">[{p.id}]</span>
                   <a
                     href={p.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hover:underline underline-offset-4 hover:text-[#7ee787]"
+                    className="underline-offset-4 hover:underline hover:text-[#7ee787] sm:hidden"
                   >
                     <ScrambleText text={p.name} />
                   </a>
-                  <span className="ml-2 text-[#8b949e]">// {p.blurb}</span>
+                  <span className="ml-auto text-[10px] text-[#6a737d] sm:hidden">
+                    {p.tag}
+                  </span>
                 </div>
-                <span className="hidden text-[#6a737d] sm:inline">
-                  {p.tag}
-                </span>
+                <div className="mt-0.5 sm:mt-0">
+                  <a
+                    href={p.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hidden underline-offset-4 hover:underline hover:text-[#7ee787] sm:inline"
+                  >
+                    <ScrambleText text={p.name} />
+                  </a>
+                  <span className="text-[#8b949e] sm:ml-2">// {p.blurb}</span>
+                </div>
+                <span className="hidden text-[#6a737d] sm:inline">{p.tag}</span>
               </li>
             ))}
           </ul>
         </Block>
 
         <Block cmd="cat stack.txt">
-          <ul className="space-y-1">
-            {STACK.map(([name, pct]) => (
-              <li
-                key={name}
-                className="grid grid-cols-[8rem_1fr_3rem] items-center gap-x-3"
-              >
-                <span className="text-[#c9d1d9]">{name}</span>
-                <span className="text-[#7ee787] text-xs sm:text-sm">
-                  {bar(pct)}
-                </span>
-                <span className="text-right text-[#8b949e]">
-                  {Math.round(pct * 100)}%
-                </span>
-              </li>
-            ))}
-          </ul>
+          <StackList />
         </Block>
 
         <Block cmd="contact --list">
-          <ul className="space-y-1">
-            <li>
-              <span className="text-[#6a737d]">email&nbsp;&nbsp;&nbsp;</span>
-              <a
-                href="mailto:arnurartyqbay@gmail.com"
-                className="underline underline-offset-4 hover:text-[#7ee787]"
-              >
-                arnurartyqbay@gmail.com
-              </a>
-            </li>
-            <li>
-              <span className="text-[#6a737d]">github&nbsp;&nbsp;</span>
-              <a
-                href="https://github.com/Arnur12345"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline underline-offset-4 hover:text-[#7ee787]"
-              >
-                github.com/Arnur12345
-              </a>
-            </li>
-            <li>
-              <span className="text-[#6a737d]">x&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-              <a
-                href="https://x.com/arnurartykbay"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline underline-offset-4 hover:text-[#7ee787]"
-              >
-                x.com/arnurartykbay
-              </a>
-            </li>
-            <li>
-              <span className="text-[#6a737d]">insta&nbsp;&nbsp;&nbsp;</span>
-              <a
-                href="https://instagram.com/artyqbay_"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline underline-offset-4 hover:text-[#7ee787]"
-              >
-                @artyqbay_
-              </a>
-            </li>
+          <ul className="grid grid-cols-[4.5rem_1fr] gap-x-3 gap-y-1 break-all sm:grid-cols-[5rem_1fr]">
+            <span className="text-[#6a737d]">email</span>
+            <a
+              href="mailto:arnurartyqbay@gmail.com"
+              className="underline underline-offset-4 hover:text-[#7ee787]"
+            >
+              arnurartyqbay@gmail.com
+            </a>
+            <span className="text-[#6a737d]">github</span>
+            <a
+              href="https://github.com/Arnur12345"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline underline-offset-4 hover:text-[#7ee787]"
+            >
+              github.com/Arnur12345
+            </a>
+            <span className="text-[#6a737d]">x</span>
+            <a
+              href="https://x.com/arnurartykbay"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline underline-offset-4 hover:text-[#7ee787]"
+            >
+              x.com/arnurartykbay
+            </a>
+            <span className="text-[#6a737d]">insta</span>
+            <a
+              href="https://instagram.com/artyqbay_"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline underline-offset-4 hover:text-[#7ee787]"
+            >
+              @artyqbay_
+            </a>
           </ul>
         </Block>
 

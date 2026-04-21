@@ -17,6 +17,7 @@ body {
   color: var(--foreground);
   font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo,
     Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  overflow-x: hidden;
 }
 
 @keyframes cursor-blink {
